@@ -2,7 +2,7 @@
 
 Extension pédagogique de la bibliothèque Python
 [`automata-lib`](https://pypi.org/project/automata-lib/) **9.2.0**
-(projet L2 Informatique, 2026). La bibliothèque d'origine n'est **jamais
+(projet L2 MIN, 2026). La bibliothèque d'origine n'est **jamais
 modifiée** : les algorithmes sont ajoutés par héritage multiple et mixins.
 
 Le paquet couvre les automates finis (DFA, NFA, GNFA) : accessibilité,
