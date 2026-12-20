@@ -1,0 +1,16 @@
+digraph {
+	rankdir=LR
+	__start__ [shape=point style=invis]
+	__start__ -> s2
+	s0 [label="{}" shape=circle]
+	s1 [label="{p, q, r}" shape=doublecircle]
+	s2 [label="{p, r}" shape=doublecircle]
+	s3 [label="{q}" shape=doublecircle]
+	s0 -> s0 [label="a,b"]
+	s1 -> s1 [label=a]
+	s1 -> s3 [label=b]
+	s2 -> s0 [label=b]
+	s2 -> s1 [label=a]
+	s3 -> s0 [label=a]
+	s3 -> s3 [label=b]
+}

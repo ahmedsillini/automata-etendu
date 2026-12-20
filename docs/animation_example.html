@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading: aaabb</title>
+<style>
+body { font-family: sans-serif; margin: 20px; }
+h1 { font-size: 20px; }
+#word { margin: 10px 0; }
+.letter { display: inline-block; min-width: 18px; padding: 2px 6px;
+  margin: 2px; border: 1px solid #adb5bd; border-radius: 4px;
+  font: 20px monospace; text-align: center; }
+.letter.read { background: #d3f9d8; }
+.letter.next { background: #ffe08a; }
+button { font-size: 16px; margin-right: 6px; padding: 4px 12px; }
+#status { font-size: 16px; min-height: 24px; }
+svg { border: 1px solid #dee2e6; max-width: 100%; height: auto; }
+.node circle { fill: #ffffff; stroke: #343a40; stroke-width: 2; }
+.node .inner { fill: none; }
+.node.current circle { fill: #ffe08a; }
+.node text, .edge text { font: 16px sans-serif; text-anchor: middle;
+  dominant-baseline: middle; fill: #212529; }
+.edge path { fill: none; stroke: #6c757d; stroke-width: 2; }
+.edge.active path { stroke: #d9480f; stroke-width: 4; }
+.edge.active text { fill: #d9480f; font-weight: bold; }
+.start { stroke: #6c757d; stroke-width: 2; }
+</style>
+</head>
+<body>
+<h1>Reading: aaabb</h1>
+<div id="word"><span id="letter-0" class="letter">a</span><span id="letter-1" class="letter">a</span><span id="letter-2" class="letter">a</span><span id="letter-3" class="letter">b</span><span id="letter-4" class="letter">b</span></div>
+<div id="controls">
+<button id="btn-reset">Reset</button>
+<button id="btn-back">Back</button>
+<button id="btn-next">Step</button>
+<button id="btn-play">Play</button>
+</div>
+<p id="status"></p>
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="310" viewBox="0 0 330 310"><defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 4 L 0 8 z" fill="#6c757d"/></marker><marker id="arrow-active" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 4 L 0 8 z" fill="#d9480f"/></marker></defs><line class="start" x1="28" y1="90" x2="62" y2="90" marker-end="url(#arrow)"/><g id="edge-s0-s0" class="edge"><path d="M 76.6 65.4 C 51.7 10.8 128.3 10.8 103.4 65.4" marker-end="url(#arrow)"/><text x="90.0" y="12.0">b</text></g><g id="edge-s0-s1" class="edge"><path d="M 118.0 90.0 Q 165.0 90.0 212.0 90.0" marker-end="url(#arrow)"/><text x="165.0" y="104.0">a</text></g><g id="edge-s1-s1" class="edge"><path d="M 226.6 65.4 C 201.7 10.8 278.3 10.8 253.4 65.4" marker-end="url(#arrow)"/><text x="240.0" y="12.0">b</text></g><g id="edge-s1-s2" class="edge"><path d="M 218.8 108.3 Q 165.0 155.0 111.2 201.7" marker-end="url(#arrow)"/><text x="155.8" y="144.4">a</text></g><g id="edge-s2-s0" class="edge"><path d="M 90.0 192.0 Q 90.0 155.0 90.0 118.0" marker-end="url(#arrow)"/><text x="104.0" y="155.0">a</text></g><g id="edge-s2-s2" class="edge"><path d="M 62.0 219.3 C 2.2 213.5 40.5 147.2 75.4 196.1" marker-end="url(#arrow)"/><text x="22.5" y="181.0">b</text></g><g id="node-s0" class="node final"><circle cx="90" cy="90" r="28"/><circle class="inner" cx="90" cy="90" r="22"/><text x="90" y="90">0</text></g><g id="node-s1" class="node"><circle cx="240" cy="90" r="28"/><text x="240" y="90">1</text></g><g id="node-s2" class="node"><circle cx="90" cy="220" r="28"/><text x="90" y="220">2</text></g></svg>
+<script>
+var DATA = {"accepted": true, "finals": ["s0"], "start": "s0", "steps": [{"from": "s0", "symbol": "a", "to": "s1"}, {"from": "s1", "symbol": "a", "to": "s2"}, {"from": "s2", "symbol": "a", "to": "s0"}, {"from": "s0", "symbol": "b", "to": "s0"}, {"from": "s0", "symbol": "b", "to": "s0"}], "stuck": false, "word": ["a", "a", "a", "b", "b"]};
+var position = 0;
+var timer = null;
+
+function stateAt(index) {
+  if (index === 0) {
+    return DATA.start;
+  }
+  return DATA.steps[index - 1].to;
+}
+
+function mark(element, name, on) {
+  if (on) {
+    element.classList.add(name);
+  } else {
+    element.classList.remove(name);
+  }
+}
+
+function render() {
+  var nodes = document.querySelectorAll('.node');
+  var current = 'node-' + stateAt(position);
+  for (var i = 0; i < nodes.length; i++) {
+    mark(nodes[i], 'current', nodes[i].id === current);
+  }
+  var used = null;
+  if (position > 0) {
+    var step = DATA.steps[position - 1];
+    used = 'edge-' + step.from + '-' + step.to;
+  }
+  var edges = document.querySelectorAll('.edge');
+  for (var j = 0; j < edges.length; j++) {
+    var active = edges[j].id === used;
+    mark(edges[j], 'active', active);
+    var arrow = active ? 'url(#arrow-active)' : 'url(#arrow)';
+    edges[j].querySelector('path').setAttribute('marker-end', arrow);
+  }
+  for (var k = 0; k < DATA.word.length; k++) {
+    var letter = document.getElementById('letter-' + k);
+    mark(letter, 'read', k < position);
+    mark(letter, 'next', k === position);
+  }
+  var box = document.getElementById('status');
+  if (position < DATA.steps.length) {
+    box.textContent = 'Step ' + position + ' of ' + DATA.word.length +
+      ': next symbol ' + DATA.word[position];
+  } else if (DATA.stuck) {
+    box.textContent = 'Rejected: no transition on the symbol ' +
+      DATA.word[position];
+  } else if (DATA.accepted) {
+    box.textContent = 'Accepted: the word is read and the state is final';
+  } else {
+    box.textContent = 'Rejected: the word is read but the state is not final';
+  }
+}
+
+function stop() {
+  if (timer !== null) {
+    clearInterval(timer);
+    timer = null;
+  }
+  document.getElementById('btn-play').textContent = 'Play';
+}
+
+function forward() {
+  if (position < DATA.steps.length) {
+    position += 1;
+    render();
+  } else {
+    stop();
+  }
+}
+
+function backward() {
+  if (position > 0) {
+    position -= 1;
+    render();
+  }
+}
+
+function restart() {
+  stop();
+  position = 0;
+  render();
+}
+
+function play() {
+  if (timer !== null) {
+    stop();
+    return;
+  }
+  if (position === DATA.steps.length) {
+    position = 0;
+    render();
+  }
+  timer = setInterval(forward, 900);
+  document.getElementById('btn-play').textContent = 'Pause';
+}
+
+document.getElementById('btn-reset').onclick = restart;
+document.getElementById('btn-back').onclick = backward;
+document.getElementById('btn-next').onclick = forward;
+document.getElementById('btn-play').onclick = play;
+render();
+</script>
+</body>
+</html>

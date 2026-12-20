@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "automata-extensions"
+version = "0.1.0"
+description = "Pedagogical extensions of automata-lib 9.2.0 (mixins)."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["automata-lib==9.2.0"]
+
+[project.optional-dependencies]
+visual = ["automata-lib[visual]==9.2.0", "graphviz"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["automata_extensions*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
